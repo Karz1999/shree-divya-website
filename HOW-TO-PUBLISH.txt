@@ -1,0 +1,70 @@
+SHREE DIVYA WEBSITE: HOW TO PUBLISH
+===================================
+
+This folder contains:
+  website/              The complete website. Upload THIS folder (not the zip, not this text file).
+  HOW-TO-PUBLISH.txt    These instructions.
+
+No coding, no server and no database are needed. It is a ready-made static site.
+Note: double-clicking website/index.html on a computer will NOT play the scrolling film properly.
+That is normal. It works once it is hosted (step 1).
+
+
+STEP 1: Put the site online (free, about 5 minutes)
+---------------------------------------------------
+Option A: Netlify (easiest)
+  1. Go to https://app.netlify.com/drop and sign up (free; a Google account works).
+  2. Drag the "website" folder onto the page.
+  3. After about a minute you get a working link like https://random-name.netlify.app
+     Open it on a phone and check that it works.
+  4. Site configuration > Change site name, to get e.g. https://shreedivya.netlify.app
+
+Option B: Cloudflare Pages
+  1. Go to https://dash.cloudflare.com > Workers & Pages > Create > Pages > "Upload assets".
+  2. Give the project a name, upload the "website" folder and deploy.
+
+Both options use the included "_headers" file automatically, which makes repeat visits fast.
+
+
+STEP 2: Connect your own domain (e.g. shreedivya.in)
+----------------------------------------------------
+  1. Buy the domain from any registrar (GoDaddy, Hostinger, Namecheap, BigRock...).
+     A .in domain usually costs Rs 500-900 a year.
+  2. Netlify: Domain management > Add a domain > type your domain > follow the steps.
+     Netlify shows the exact DNS records to add at your registrar
+     (or lets you switch the registrar's "nameservers" to Netlify, which is simplest).
+     Cloudflare Pages: Custom domains > Set up a custom domain > follow the steps.
+  3. Wait 10 minutes to a few hours for the domain to start working.
+     HTTPS (the padlock) is switched on automatically and is free.
+
+
+STEP 3: One small edit after the domain works (for WhatsApp link previews)
+------------------------------------------------------------------------
+So that a picture shows when the link is shared on WhatsApp/Facebook:
+  1. Open website/index.html in any text editor (Notepad, TextEdit in plain-text mode, VS Code).
+  2. Near the top, find this line (line 7):
+        <meta property="og:image" content="products/showcase-share.jpg">
+  3. Change it to your full address, for example:
+        <meta property="og:image" content="https://shreedivya.in/products/showcase-share.jpg">
+  4. Save, then upload the "website" folder again (Netlify: Deploys > drag the folder in again).
+
+
+HOW TO UPDATE THE SITE LATER
+----------------------------
+  Make the change, then upload the whole "website" folder again, as in step 1.
+  When you replace a photo, give the new file a NEW name and update index.html to match.
+  Browsers keep images for 30 days, so a photo replaced under the same name stays old for
+  returning visitors.
+
+  Prices and products: open index.html, search for "const PRODUCTS" and edit the numbers there.
+  WhatsApp number: search for "const PHONE" (written as 91 + the 10-digit number, no 0 or +).
+
+
+QUICK CHECK AFTER PUBLISHING (on a phone)
+-----------------------------------------
+  [ ] Scrolling plays the film from herbs to the finished bottle
+  [ ] "Shop now" > add products > "Send order on WhatsApp" opens WhatsApp to 08105225262
+      with the items and the total
+  [ ] The customer video plays with sound
+  [ ] The map in "Visit us" shows the shop; "Get directions" opens Google Maps
+  [ ] The Instagram button opens the Instagram page

@@ -1,0 +1,30 @@
+# Cache rules for Netlify or Cloudflare Pages (other hosts ignore this file).
+# The page itself is always re-checked, so edits show up at once;
+# images, frames and video are kept by browsers for 30 days.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/f/*
+  Cache-Control: public, max-age=2592000
+
+/products/*
+  Cache-Control: public, max-age=2592000
+
+/ingredients/*
+  Cache-Control: public, max-age=2592000
+
+/reviews/*
+  Cache-Control: public, max-age=2592000
+
+/testimonials/*
+  Cache-Control: public, max-age=2592000
+
+/*.webp
+  Cache-Control: public, max-age=2592000

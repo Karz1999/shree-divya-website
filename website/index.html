@@ -434,6 +434,16 @@ nav .btn{min-height:40px;padding:0 20px;font-size:13px;box-shadow:none}
 .fld [aria-invalid=true]{border-color:#e08b78}
 .err{display:block;font-style:normal;font-size:12px;color:#f0a898;margin-top:5px}
 .err:empty{display:none}
+.loc>span small{font-size:11.5px;opacity:.8}
+.locb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;border-radius:12px;border:1px dashed var(--gold);background:rgba(201,163,90,.08);color:var(--gold2);font:600 14px "Plus Jakarta Sans",sans-serif;cursor:pointer;transition:background .3s,border-color .3s}
+.locb:hover{background:rgba(201,163,90,.15)}
+.locb svg{width:18px;height:18px;flex:none}
+.locb span{display:inline;font-size:inherit;color:inherit;margin:0}
+.locb.ok{border-style:solid;border-color:#7fb88a;color:#a9dcb3;background:rgba(127,184,138,.1)}
+.locb[aria-busy=true]{opacity:.6;cursor:progress}
+.locmsg{font-size:12px;color:var(--mute);margin:6px 0 8px;line-height:1.45}
+.locmsg:empty{margin:0 0 8px}
+.locmsg a{color:var(--gold2)}
 .done{text-align:center;padding:10px 4px 4px;outline:0}
 .done h3{font-size:22px;margin:16px 0 8px}
 .done p{color:var(--mute);font-size:14.5px;line-height:1.6;margin:0 0 6px}
@@ -462,6 +472,7 @@ nav .btn{min-height:40px;padding:0 20px;font-size:13px;box-shadow:none}
     <label class="fld"><span>Full name</span><input id="fName" name="name" autocomplete="name" maxlength="60" required><em class="err" id="eName"></em></label>
     <label class="fld"><span>Mobile number</span><input id="fPhone" name="tel" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" required><em class="err" id="ePhone"></em></label>
     <label class="fld"><span>Full address (house, street, area, city, landmark)</span><textarea id="fAddr" name="address" rows="3" autocomplete="street-address" maxlength="300" required></textarea><em class="err" id="eAddr"></em></label>
+    <div class="fld loc"><span>Google Maps location <small>(optional, helps us deliver to the right place)</small></span><button type="button" class="locb" id="locBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span id="locTxt">Use my current location</span></button><p class="locmsg" id="locMsg" aria-live="polite"></p><input id="fMap" name="map" inputmode="url" autocomplete="off" maxlength="400" placeholder="Or paste a Google Maps link" aria-label="Google Maps link (optional)"><em class="err" id="eMap"></em></div>
     <label class="fld"><span>Pincode</span><input id="fPin" name="pincode" inputmode="numeric" autocomplete="postal-code" maxlength="6" required><em class="err" id="ePin"></em></label>
    </form>
    <a class="btn" id="send" href="#order" target="_blank" rel="noopener" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5 5.3 15A8 8 0 1 1 9 18.7z"/></svg>Send order on WhatsApp</a><p class="note">Pay in cash when your order arrives. Your order opens in WhatsApp with the items, total and delivery address, ready to send.</p></div>
@@ -637,25 +648,57 @@ let pending=null;
 function clearPending(){pending=null;try{localStorage.removeItem('sd-pending')}catch(_){}}
 /* cash on delivery: name, phone, address and pincode are checked before the order goes to WhatsApp */
 let order={items:[],sub:0,grams:0,heavy:false,total:0};
-const F={name:$('fName'),phone:$('fPhone'),addr:$('fAddr'),pin:$('fPin')};
-try{const d=JSON.parse(localStorage.getItem('sd-addr')||'{}');for(const k in F)if(typeof d[k]==='string')F[k].value=d[k].slice(0,300)}catch(_){}
+const F={name:$('fName'),phone:$('fPhone'),addr:$('fAddr'),map:$('fMap'),pin:$('fPin')};
+try{const d=JSON.parse(localStorage.getItem('sd-addr')||'{}');for(const k in F)if(typeof d[k]==='string')F[k].value=d[k].slice(0,400)}catch(_){}
 const tidy=s=>s.replace(/\s+/g,' ').trim();
 const mobile=s=>{let d=s.replace(/\D/g,'');if(d.length===12&&d.startsWith('91'))d=d.slice(2);else if(d.length===11&&d.startsWith('0'))d=d.slice(1);return /^[6-9]\d{9}$/.test(d)?d:''};
 const CHECKS={
  name:[$('eName'),v=>tidy(v).length>=2||'Please enter your name.'],
  phone:[$('ePhone'),v=>!!mobile(v)||'Please enter a 10-digit mobile number.'],
  addr:[$('eAddr'),v=>tidy(v).length>=10||'Please enter your full delivery address.'],
+ map:[$('eMap'),v=>!v.trim()||!!mapLink(v)||'Please paste a Google Maps link, or leave this empty.'],
  pin:[$('ePin'),v=>/^\d{6}$/.test(v.trim())||'Please enter a 6-digit pincode.']
 };
 function check(k){const[err,test]=CHECKS[k],r=test(F[k].value),ok=r===true;err.textContent=ok?'':r;F[k].setAttribute('aria-invalid',!ok);return ok}
 for(const k in F){F[k].addEventListener('input',()=>{if(F[k].getAttribute('aria-invalid')==='true')check(k);try{localStorage.setItem('sd-addr',JSON.stringify(Object.fromEntries(Object.entries(F).map(([n,el])=>[n,el.value]))))}catch(_){}});F[k].addEventListener('blur',()=>{if(F[k].value)check(k)})}
 F.pin.addEventListener('input',()=>{F.pin.value=F.pin.value.replace(/\D/g,'').slice(0,6)});
+/* location: the customer's current position (from the phone's GPS) or a pasted Google Maps link.
+   shared text from the Maps app ("Place name https://maps.app.goo.gl/...") is reduced to the link */
+function mapLink(v){
+ const m=/https:\/\/\S+/i.exec(String(v));if(!m)return '';
+ let u;try{u=new URL(m[0])}catch(_){return ''}
+ const h=u.hostname.toLowerCase(),p=u.pathname;
+ const ok=h==='maps.app.goo.gl'||(h==='goo.gl'&&p.startsWith('/maps'))||/^maps\.google\.[a-z.]+$/.test(h)||(/^(www\.)?google\.[a-z.]+$/.test(h)&&p.startsWith('/maps'));
+ return ok?u.href:'';
+}
+const locSet=(ok,msg)=>{$('locBtn').classList.toggle('ok',ok);$('locTxt').textContent=ok?'Location added':'Use my current location';$('locMsg').innerHTML=msg};
+function locShow(){const l=mapLink(F.map.value);if(l)locSet(true,`<a href="${esc(l)}" target="_blank" rel="noopener">Check it on Google Maps</a> · Wrong place? Paste a different link below.`);else locSet(false,'')}
+F.map.addEventListener('blur',()=>{const l=mapLink(F.map.value);if(l&&l!==F.map.value){F.map.value=l;F.map.dispatchEvent(new Event('input'))}locShow()});
+F.map.addEventListener('input',locShow);
+$('locBtn').addEventListener('click',()=>{
+ const b=$('locBtn');
+ if(!('geolocation' in navigator)){locSet(false,'Your browser cannot share location. Please paste a Google Maps link below.');return}
+ b.setAttribute('aria-busy','true');$('locTxt').textContent='Finding your location…';$('locMsg').textContent='Allow location access if your phone asks.';
+ navigator.geolocation.getCurrentPosition(pos=>{
+  b.removeAttribute('aria-busy');
+  const{latitude:la,longitude:lo,accuracy:ac}=pos.coords;
+  F.map.value=`https://maps.google.com/?q=${la.toFixed(6)},${lo.toFixed(6)}`;F.map.dispatchEvent(new Event('input'));check('map');
+  locShow();if(ac>200)$('locMsg').innerHTML+=' This location is only accurate to about '+Math.round(ac)+' m, so please check it.';
+ },err=>{
+  b.removeAttribute('aria-busy');
+  /* keep a location that was already added; just say this attempt failed */
+  if(mapLink(F.map.value)){locShow();$('locMsg').innerHTML+=' (Could not update it just now.)';return}
+  locSet(false,err.code===1?'Location access was blocked. You can allow it in your browser settings, or paste a Google Maps link below.':'We could not find your location. Please try again, or paste a Google Maps link below.');
+ },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+});
+locShow();
 function orderMsg(){
  const{items,sub,grams,heavy,total}=order;
  return 'Hello Shree Divya, I would like to order:\n'+items.map(i=>`• ${i.p.name}, ${i.size} × ${i.q} = ${rupee(i.price*i.q)}`).join('\n')
   +`\n\nItems: ${rupee(sub)} (${kg(grams)})\nCOD charges (up to 1 kg): ${rupee(COD)}`+(heavy?'\nAbove 1 kg: extra delivery charges, please confirm the amount':'')
   +`\nTotal: ${rupee(total)}${heavy?' + extra charges':''}\nPayment: Cash on Delivery`
-  +`\n\nDelivery details\nName: ${tidy(F.name.value)}\nMobile: ${mobile(F.phone.value)}\nAddress: ${tidy(F.addr.value)}\nPincode: ${F.pin.value.trim()}`;
+  +`\n\nDelivery details\nName: ${tidy(F.name.value)}\nMobile: ${mobile(F.phone.value)}\nAddress: ${tidy(F.addr.value)}\nPincode: ${F.pin.value.trim()}`
+  +(mapLink(F.map.value)?`\nLocation: ${mapLink(F.map.value)}`:'');
 }
 $('send').addEventListener('click',e=>{
  if(!order.items.length){e.preventDefault();return}

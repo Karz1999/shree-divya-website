@@ -675,21 +675,46 @@ const locSet=(ok,msg)=>{$('locBtn').classList.toggle('ok',ok);$('locTxt').textCo
 function locShow(){const l=mapLink(F.map.value);if(l)locSet(true,`<a href="${esc(l)}" target="_blank" rel="noopener">Check it on Google Maps</a> · Wrong place? Paste a different link below.`);else locSet(false,'')}
 F.map.addEventListener('blur',()=>{const l=mapLink(F.map.value);if(l&&l!==F.map.value){F.map.value=l;F.map.dispatchEvent(new Event('input'))}locShow()});
 F.map.addEventListener('input',locShow);
+/* iPhones need more help than Android: Safari has its own location switch, Chrome on iPhone uses
+   the app's permission, and in-app browsers (Instagram, Facebook...) often cannot use location at all */
+const UA=navigator.userAgent;
+const IOS=/iP(hone|ad|od)/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const INAPP=(/Instagram/.test(UA)&&'Instagram')||(/FBAN|FBAV|FB_IAB/.test(UA)&&'Facebook')||(/Snapchat/.test(UA)&&'Snapchat')||(/Line\//.test(UA)&&'LINE')||(/GSA\//.test(UA)&&'the Google app')||(/; wv\)/.test(UA)&&'an app')||'';
+const PASTE=' Or paste a Google Maps link below.';
+function locHelp(code){
+ if(INAPP)return `You opened this page inside ${INAPP}, which may not share your location. Tap <b>•••</b> and choose <b>${IOS?'Open in Safari':'Open in browser'}</b>, then try again.`+PASTE;
+ if(code===1){
+  if(IOS&&/CriOS/.test(UA))return 'Location is turned off for Chrome. On your iPhone open <b>Settings › Chrome › Location</b> and choose <b>While Using the App</b>, then tap the button again.'+PASTE;
+  if(IOS)return 'Location is turned off for Safari. On your iPhone open <b>Settings › Privacy &amp; Security › Location Services</b>, make sure it is on, then tap <b>Safari Websites</b> and choose <b>While Using the App</b> (or Ask Next Time). Come back and tap the button again.'+PASTE;
+  return 'Location access was blocked. Allow it for this site in your browser settings (tap the lock icon next to the address), then tap the button again.'+PASTE;
+ }
+ return 'We could not find your location. Check that Location is turned on in your phone settings, then try again.'+PASTE;
+}
+let locBusy=false;
 $('locBtn').addEventListener('click',()=>{
  const b=$('locBtn');
- if(!('geolocation' in navigator)){locSet(false,'Your browser cannot share location. Please paste a Google Maps link below.');return}
- b.setAttribute('aria-busy','true');$('locTxt').textContent='Finding your location…';$('locMsg').textContent='Allow location access if your phone asks.';
- navigator.geolocation.getCurrentPosition(pos=>{
-  b.removeAttribute('aria-busy');
+ if(locBusy)return;
+ if(!window.isSecureContext||!('geolocation' in navigator)){locSet(false,'This browser cannot share your location here.'+PASTE);return}
+ locBusy=true;b.setAttribute('aria-busy','true');$('locTxt').textContent='Finding your location…';$('locMsg').textContent='Tap Allow if your phone asks to use your location.';
+ const done=()=>{locBusy=false;b.removeAttribute('aria-busy')};
+ const ok=pos=>{
+  done();
   const{latitude:la,longitude:lo,accuracy:ac}=pos.coords;
   F.map.value=`https://maps.google.com/?q=${la.toFixed(6)},${lo.toFixed(6)}`;F.map.dispatchEvent(new Event('input'));check('map');
-  locShow();if(ac>200)$('locMsg').innerHTML+=' This location is only accurate to about '+Math.round(ac)+' m, so please check it.';
- },err=>{
-  b.removeAttribute('aria-busy');
+  locShow();if(ac>200)$('locMsg').innerHTML+=' This location is only accurate to about '+Math.round(ac)+' m, so please check it.'+(IOS&&ac>1000?' On iPhone, turn on <b>Precise Location</b> for '+(/CriOS/.test(UA)?'Chrome':'Safari Websites')+' in Settings › Privacy &amp; Security › Location Services for a better result.':'');
+ };
+ const fail=err=>{
+  done();
   /* keep a location that was already added; just say this attempt failed */
   if(mapLink(F.map.value)){locShow();$('locMsg').innerHTML+=' (Could not update it just now.)';return}
-  locSet(false,err.code===1?'Location access was blocked. You can allow it in your browser settings, or paste a Google Maps link below.':'We could not find your location. Please try again, or paste a Google Maps link below.');
- },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+  locSet(false,locHelp(err&&err.code));
+ };
+ /* first try GPS; if that is slow or unavailable (common indoors on iPhone), retry with a quicker, rougher fix */
+ navigator.geolocation.getCurrentPosition(ok,err=>{
+  if(err&&err.code===1)return fail(err);
+  $('locMsg').textContent='Still looking… this can take a few seconds.';
+  navigator.geolocation.getCurrentPosition(ok,fail,{enableHighAccuracy:false,timeout:20000,maximumAge:300000});
+ },{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
 });
 locShow();
 function orderMsg(){

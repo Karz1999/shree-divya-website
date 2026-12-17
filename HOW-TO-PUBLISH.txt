@@ -63,8 +63,9 @@ HOW TO UPDATE THE SITE LATER
 QUICK CHECK AFTER PUBLISHING (on a phone)
 -----------------------------------------
   [ ] Scrolling plays the film from herbs to the finished bottle
-  [ ] "Shop now" > add products > "Send order on WhatsApp" opens WhatsApp to 08105225262
-      with the items and the total
+  [ ] "Shop now" > add products > fill name, mobile, address, pincode > "Send order on WhatsApp"
+      opens WhatsApp to 08105225262 with the address. Send it, come back to the site, tap
+      "Yes, I have sent it": the site then shows "Your order is placed successfully"
   [ ] The customer video plays with sound
   [ ] The map in "Visit us" shows the shop; "Get directions" opens Google Maps
   [ ] The Instagram button opens the Instagram page

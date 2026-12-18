@@ -569,7 +569,7 @@ footer{background:#050c08;color:var(--ink);color-scheme:dark;padding:56px 0 calc
   <div class="fcol"><h4>Follow</h4><a class="fig" href="https://www.instagram.com/shreedivyakeshamruthathaila/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>Instagram</a></div>
   <div class="fcol"><h4>Order</h4><a href="#order">Shop all products</a><a class="wa-ask" href="#reviews">Ask a question</a><a class="wa-review" href="#reviews">Share your review</a></div>
  </div>
- <div class="fbot"><span>© 2026 Shree Divya Traditional Ayurveda · Ingredient information is general; results vary from person to person.</span><span>Hair oil from ₹399 · Shampoo ₹300 · Soap ₹100 · Mehandi ₹180</span></div>
+ <div class="fbot"><span>© 2026 Shree Divya Traditional Ayurveda · Ingredient information is general; results vary from person to person.</span><span>Hair oil from ₹399 · Shampoo ₹300 · Soap from ₹100 · Mehandi ₹180</span></div>
 </div></footer>
 </main>
 <a class="igf" id="igf" href="https://www.instagram.com/shreedivyakeshamruthathaila/" target="_blank" rel="noopener" aria-label="Follow Shree Divya on Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg><span>Follow us</span></a>
@@ -599,7 +599,7 @@ document.querySelectorAll('.split,.cap h1,.cap h2').forEach(split);
 const PRODUCTS=[
  {id:'oil',type:'Hair oil',name:'Divya Keshamrutha Taila',kn:'ದಿವ್ಯ ಕೇಶಾಮೃತ ತೈಲ',desc:'Six oils and nine herbs, slow cooked over a wood fire. Apply at night.',img:'products/hair-oil.webp',alt:'Bottle of Divya Keshamrutha Taila, Ayurvedic herbal hair oil',v:[['250 ml',399],['500 ml',599]]},
  {id:'shampoo',type:'Herbal shampoo',name:'Divya Amrutha Shikakai Shampoo',kn:'ದಿವ್ಯ ಅಮೃತ ಸೀಗೆಕಾಯಿ ಶ್ಯಾಂಪು',desc:'Home-made shikakai shampoo. The morning wash after an overnight oiling.',img:'products/shampoo.webp',alt:'Bottle of Divya Amrutha Shikakai Shampoo, herbal shampoo',v:[['250 ml',300]]},
- {id:'soap',type:'Herbal soap',name:'Divya Amrutha Herbal Soap',kn:'ದಿವ್ಯ ಅಮೃತ ಗಿಡಮೂಲಿಕೆ ಸಾಬೂನು',desc:'Home-made herbal bathing bar, suitable for all skin types.',img:'products/soap.webp',alt:'Divya Amrutha Herbal Soap, Ayurvedic bathing bar',v:[['100 g',100]]},
+ {id:'soap',type:'Herbal soap',name:'Divya Amrutha Herbal Soap',kn:'ದಿವ್ಯ ಅಮೃತ ಗಿಡಮೂಲಿಕೆ ಸಾಬೂನು',desc:'Home-made herbal bathing bar, suitable for all skin types.',img:'products/soap.webp',alt:'Divya Amrutha Herbal Soap, Ayurvedic bathing bar',v:[['100 g',100]],from:true},
  {id:'mehandi',type:'Hair mehandi',name:'Divya Amrutha Mehandi Powder',kn:'ದಿವ್ಯ ಅಮೃತ ಮೆಹಂದಿ ಪುಡಿ',desc:'Home-made henna (mehandi) leaf powder with herbs. Conditions hair and gives grey hair a natural reddish-brown tint.',img:'products/mehandi.webp',alt:'Pouch of Divya Amrutha Mehandi Powder, herbal henna powder for hair',v:[['150 g',180]]}
 ];
 const P=Object.fromEntries(PRODUCTS.map(p=>[p.id,p])),sel={},rupee=n=>'₹'+n.toLocaleString('en-IN');
@@ -616,7 +616,7 @@ PRODUCTS.forEach(p=>sel[p.id]=0);
 $('prods').innerHTML=PRODUCTS.map((p,i)=>`<article class="prod r" style="--d:${i}" data-id="${p.id}"><div class="ph"><img src="${p.img}" alt="${esc(p.alt)}" width="800" height="1000" loading="lazy" decoding="async"></div><div class="pb"><p class="pt">${p.type}</p><h3>${esc(p.name)}</h3>${p.kn?`<p class="kn">${p.kn}</p>`:''}<p class="pd">${esc(p.desc)}</p><div class="sizes">${p.v.length>1?p.v.map((v,j)=>`<button type="button" data-size="${j}" aria-pressed="${j===0}">${v[0]}</button>`).join(''):`<span>${p.v[0][0]}</span>`}</div><div class="pf"></div></div></article>`).join('');
 function foot(id){
  const p=P[id],vi=sel[id],[size,price]=p.v[vi],q=cart[id+':'+vi]||0,el=document.querySelector(`.prod[data-id="${id}"] .pf`);
- el.innerHTML=`<div class="pp"><b>${rupee(price)}</b><small>MRP · ${size}</small></div>`+(q?`<div class="qty"><button type="button" data-step="-1" aria-label="One less">−</button><span>${q}</span><button type="button" data-step="1" aria-label="One more">+</button></div>`:`<button type="button" class="btn" data-step="1">Add</button>`);
+ el.innerHTML=`<div class="pp"><b>${p.from?'<span style="font-size:.6em;font-weight:500">From </span>':''}${rupee(price)}</b><small>MRP · ${size}</small></div>`+(q?`<div class="qty"><button type="button" data-step="-1" aria-label="One less">−</button><span>${q}</span><button type="button" data-step="1" aria-label="One more">+</button></div>`:`<button type="button" class="btn" data-step="1">Add</button>`);
 }
 function sync(){
  try{localStorage.setItem('sd-cart',JSON.stringify(cart))}catch(_){}

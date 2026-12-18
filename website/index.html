@@ -1110,4 +1110,16 @@ details{border-bottom-color:rgba(201,163,90,.16)}
 footer a{transition:color .3s}
 footer a:hover{color:var(--gold2)}
 </style>
+<style id="phone-order">
+/* phones only: products, then the overnight ritual, then customer reviews, then Google reviews.
+   Computers and tablets keep the order written in the page. */
+@media(max-width:760px){
+#sheet{display:flex;flex-direction:column}
+#sheet>.hl{order:1}#sheet>.keys{order:2}#sheet>.order{order:3}#sheet>.use{order:4}#sheet>.rev{order:5}#sheet>.gr{order:6}#sheet>.faqs{order:7}#sheet>.visit{order:8}#sheet>footer{order:9}
+/* keep the rounded top edge wherever a section changes from light to dark or back */
+#sheet>.order,#sheet>.rev,#sheet>.faqs{position:relative;border-radius:var(--r) var(--r) 0 0;margin-top:calc(var(--r)*-1)}
+#sheet>.rev{background:var(--paper)}
+#sheet>.use{margin-top:0;border-radius:0}
+}
+</style>
 </body></html>

@@ -113,7 +113,7 @@ nav.open .mnu i:nth-child(3){transform:translateY(-5.5px) rotate(-45deg)}
 }
 @media(max-width:520px){nav .ig{display:none}.secs{left:max(5vw,16px);right:max(5vw,16px);min-width:0}}
 </style>
-<nav id="nav"><a class="logo" href="#top"><img src="logo.webp" alt="" width="300" height="258"><span><b>Shree Divya</b><small>Traditional Ayurveda</small></span></a><div class="secs" id="secs" aria-label="Sections"><a class="nl" href="#order">Products</a><a class="nl" href="#ingredients">Ingredients</a><a class="nl" href="#about">About</a><a class="nl" href="#reviews">Reviews</a><a class="nl" href="#google">Google reviews</a><a class="nl" href="#use">How to use</a><a class="nl" href="#faq">FAQ</a><a class="nl" href="#visit">Visit us</a></div><a class="ig" href="https://www.instagram.com/shreedivyakeshamruthathaila/" target="_blank" rel="noopener" aria-label="Shree Divya on Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg></a><button type="button" class="mnu" id="mnu" aria-expanded="false" aria-controls="secs" aria-label="Sections"><i></i><i></i><i></i></button><a class="btn" href="#order">Order</a></nav>
+<nav id="nav"><a class="logo" href="#top"><img src="logo.webp" alt="" width="300" height="258"><span><b>Shree Divya</b><small>Traditional Ayurveda</small></span></a><div class="secs" id="secs" aria-label="Sections"><a class="nl" href="#order">Products</a><a class="nl" href="#ingredients">Ingredients</a><a class="nl" href="#about">About</a><a class="nl" href="#reviews">Testimonials</a><a class="nl" href="#google">Google reviews</a><a class="nl" href="#use">How to use</a><a class="nl" href="#faq">FAQ</a><a class="nl" href="#visit">Visit us</a></div><a class="ig" href="https://www.instagram.com/shreedivyakeshamruthathaila/" target="_blank" rel="noopener" aria-label="Shree Divya on Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg></a><button type="button" class="mnu" id="mnu" aria-expanded="false" aria-controls="secs" aria-label="Sections"><i></i><i></i><i></i></button><a class="btn" href="#order">Order</a></nav>
 
 <style>
 .story{position:relative;z-index:1;height:1000vh}
@@ -1073,18 +1073,23 @@ if(document.fonts){document.fonts.load('700 16px "Baloo Tamma 2"','ದಿವ್�
 layout();kick();
 
 /* autoplay: once per visit, the film plays by itself once it has loaded, and stops on its last scene (price and Add to order).
-   It never goes past the film. Any wheel, touch, click, key or scroll by the visitor stops it for good. Skipped for reduced
-   motion, data saver, links to a section, and pages that open part way down. If the film has not loaded after 7 s, it does nothing. */
+   It never goes past the film. When the visitor scrolls, it pauses while they scroll and then carries on from wherever they
+   leave it; it only ends early if they move past the film or tap a link or button. Skipped for reduced motion, data saver
+   and links to a section. If the film has not loaded after 7 s, it does nothing. */
 {
- const KEY='sd-autoplay',SPEED=1.5,SETTLE=1400,GIVEUP=7000,HDWAIT=2500;let budget=5000;
+ const KEY='sd-autoplay',SPEED=1.5,SETTLE=1400,GIVEUP=7000,HDWAIT=2500,QUIET=900;let budget=5000;
  let seen=false;try{seen=sessionStorage.getItem(KEY)==='1'}catch(_){}
- const fit=()=>!seen&&!RM.matches&&!LITE&&!location.hash&&scrollY<20;
+ const END=T+HOLD*.6,filmY=gg=>Math.round(story.offsetTop+gg*SPS*VH),here=()=>clamp((scrollY-story.offsetTop)/(SPS*VH),0,END);
+ const fit=()=>!seen&&!RM.matches&&!LITE&&!location.hash&&scrollY<filmY(END)-8;
  if(fit()){
-  const EV=['wheel','touchstart','pointerdown','keydown'];
-  let on=true,ag=0,want=0,held=0,prev=0,shown=document.visibilityState==='visible'?performance.now():0;
+  let on=true,ag=0,want=0,held=0,prev=0,touching=false,lastIn=-1e9,shown=document.visibilityState==='visible'?performance.now():0;
   const gave=new Set();
-  const stop=()=>{if(!on)return;on=false;EV.forEach(e=>removeEventListener(e,stop,true))};
-  EV.forEach(e=>addEventListener(e,stop,{capture:true,passive:true}));
+  const nudge=()=>{lastIn=performance.now()};
+  const tOn=()=>{touching=true;nudge()},tOff=()=>{touching=false;nudge()};
+  const tap=e=>{const b=e.target&&e.target.closest&&e.target.closest('a,button');if(b&&b.id!=='mnu')stop()};
+  const L=[['wheel',nudge],['keydown',nudge],['pointerdown',nudge],['touchstart',tOn],['touchmove',nudge],['touchend',tOff],['touchcancel',tOff],['click',tap]];
+  const stop=()=>{if(!on)return;on=false;L.forEach(([e,f])=>removeEventListener(e,f,true))};
+  L.forEach(([e,f])=>addEventListener(e,f,{capture:true,passive:true}));
   const mark=()=>{try{sessionStorage.setItem(KEY,'1')}catch(_){}};
   /* the HD strip the playhead needs at film time gg, if it is still on its way */
   const need=(st,gg)=>{
@@ -1096,12 +1101,18 @@ layout();kick();
   const play=now=>{
    if(!on)return;
    const dt=Math.min(64,now-prev);prev=now;
-   if(Math.abs(scrollY-want)>48)return stop();
-   const st=store[set],end=T+HOLD*.6,w=need(st,ag)||need(st,Math.min(ag+.5,end));
+   const paused=touching||now-lastIn<QUIET;
+   if(Math.abs(scrollY-want)>(paused?2:48))nudge();            /* the visitor is moving the page: scrollbar, keys or a fling */
+   if(touching||now-lastIn<QUIET){want=scrollY;return requestAnimationFrame(play)}
+   if(Math.abs(scrollY-filmY(ag))>48){                         /* carry on from where they left it */
+    if(scrollY>=filmY(END)-8)return stop();
+    ag=here();
+   }
+   const st=store[set],w=need(st,ag)||need(st,Math.min(ag+.5,END));
    if(w&&budget>0){held+=dt;budget-=dt;if(st.pump)st.pump();if(held>HDWAIT){gave.add(w);held=0}}
-   else{held=0;ag=Math.min(end,ag+dt/1000*SPEED)}
-   want=Math.round(story.offsetTop+ag*SPS*VH);scrollTo(0,want);
-   if(ag<end)requestAnimationFrame(play);else stop();
+   else{held=0;ag=Math.min(END,ag+dt/1000*SPEED)}
+   want=filmY(ag);scrollTo(0,want);
+   if(ag<END)requestAnimationFrame(play);else stop();
   };
   const wait=()=>{
    if(!on)return;
@@ -1110,7 +1121,7 @@ layout();kick();
    if(!shown)shown=now;
    if(!fit())return stop();
    const st=store[set],ready=st&&(st.pv||(st.sheets[0][0]&&st.sheets[0][0].ok));
-   if(ready&&preDone&&now-shown>=SETTLE){mark();ag=0;want=scrollY;prev=now;requestAnimationFrame(play);return}
+   if(ready&&preDone&&now-shown>=SETTLE){mark();ag=here();want=filmY(ag);prev=now;requestAnimationFrame(play);return}
    if(!ready&&now-t0>GIVEUP)return stop();
    setTimeout(wait,200);
   };

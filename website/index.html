@@ -88,9 +88,32 @@ nav.solid::before{opacity:0}
 .ig svg{width:19px;height:19px}
 .ig:hover{background:linear-gradient(45deg,#f9a03f,#e1306c 55%,#833ab4);border-color:transparent;color:#fff}
 nav .btn{min-height:40px;padding:0 20px;font-size:13px;box-shadow:none}
-@media(max-width:860px){.nl{display:none}.logo b{font-size:18px}.logo img{width:34px}nav{gap:12px}}
+@media(max-width:860px){.logo b{font-size:18px}.logo img{width:34px}nav{gap:12px}}
+/* section buttons: in the header on wide screens, in a drop-down list behind the menu button on smaller ones */
+.secs{display:flex;align-items:center;gap:22px}
+.nl.on{opacity:1;color:var(--gold2)}
+[tabindex="-1"]:focus{outline:none}
+.nl.on::after{transform:scaleX(1)}
+.mnu{display:none;place-items:center;align-content:center;gap:4px;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid rgba(231,207,152,.35);background:none;color:var(--ink);cursor:pointer;flex:none}
+.mnu i{display:block;width:16px;height:1.5px;border-radius:1px;background:currentColor;transition:transform .35s var(--ease),opacity .25s}
+nav.open .mnu i:nth-child(1){transform:translateY(5.5px) rotate(45deg)}
+nav.open .mnu i:nth-child(2){opacity:0}
+nav.open .mnu i:nth-child(3){transform:translateY(-5.5px) rotate(-45deg)}
+@media(max-width:1199px){
+ .mnu{display:grid}
+ .secs{display:none;position:absolute;top:calc(100% - 4px);right:max(6vw,20px,env(safe-area-inset-right,0px));flex-direction:column;align-items:stretch;gap:2px;min-width:220px;max-height:calc(100vh - 100px);overflow:auto;padding:8px;border-radius:18px;background:rgba(7,16,11,.97);border:1px solid var(--line);box-shadow:0 24px 50px -20px rgba(0,0,0,.8)}
+ nav.open .secs{display:flex}
+ .secs .nl{display:block;padding:12px 14px;border-radius:12px;font-size:15px}
+ .secs .nl::after{display:none}
+ .secs .nl.on{background:rgba(201,163,90,.1)}
+}
+/* phones: same order as the page on phones; the Instagram icon makes way for the menu (Follow us shows further down) */
+@media(max-width:760px){
+ .secs .nl[href="#about"]{order:1}.secs .nl[href="#ingredients"]{order:2}.secs .nl[href="#order"]{order:3}.secs .nl[href="#use"]{order:4}.secs .nl[href="#reviews"]{order:5}.secs .nl[href="#google"]{order:6}.secs .nl[href="#faq"]{order:7}.secs .nl[href="#visit"]{order:8}
+}
+@media(max-width:520px){nav .ig{display:none}.secs{left:max(5vw,16px);right:max(5vw,16px);min-width:0}}
 </style>
-<nav id="nav"><a class="logo" href="#top"><img src="logo.webp" alt="" width="300" height="258"><span><b>Shree Divya</b><small>Traditional Ayurveda</small></span></a><a class="nl" href="#reviews">Testimonials</a><a class="nl" href="#use">How to use</a><a class="nl" href="#ingredients">Ingredients</a><a class="ig" href="https://www.instagram.com/shreedivyakeshamruthathaila/" target="_blank" rel="noopener" aria-label="Shree Divya on Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg></a><a class="btn" href="#order">Order</a></nav>
+<nav id="nav"><a class="logo" href="#top"><img src="logo.webp" alt="" width="300" height="258"><span><b>Shree Divya</b><small>Traditional Ayurveda</small></span></a><div class="secs" id="secs" aria-label="Sections"><a class="nl" href="#about">About</a><a class="nl" href="#ingredients">Ingredients</a><a class="nl" href="#reviews">Reviews</a><a class="nl" href="#google">Google reviews</a><a class="nl" href="#use">How to use</a><a class="nl" href="#order">Products</a><a class="nl" href="#faq">FAQ</a><a class="nl" href="#visit">Visit us</a></div><a class="ig" href="https://www.instagram.com/shreedivyakeshamruthathaila/" target="_blank" rel="noopener" aria-label="Shree Divya on Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg></a><button type="button" class="mnu" id="mnu" aria-expanded="false" aria-controls="secs" aria-label="Sections"><i></i><i></i><i></i></button><a class="btn" href="#order">Order</a></nav>
 
 <style>
 .story{position:relative;z-index:1;height:1000vh}
@@ -194,7 +217,7 @@ nav .btn{min-height:40px;padding:0 20px;font-size:13px;box-shadow:none}
 @media(max-width:860px){.feats{grid-template-columns:repeat(2,minmax(0,1fr))}.feat:nth-child(3){padding-left:0;border-left:0}.feat:nth-child(n+3){border-top:1px solid var(--pline)}.feat{padding:20px 16px 14px 0}.feat+.feat{padding-left:16px}}
 </style>
 <main class="sheet light" id="sheet">
-<section class="hl sec" aria-label="Why Divya Keshamrutha Taila"><div class="wrap">
+<section class="hl sec" id="about" aria-label="Why Divya Keshamrutha Taila"><div class="wrap">
  <div class="top"><h2 class="split">Hair oil, the way it was <em>always</em> made at home</h2><a class="lnk r" href="#order">Shop hair oil, shampoo, soap and mehandi</a></div>
  <div class="feats">
   <div class="feat r"><svg viewBox="0 0 32 32" fill="none" stroke="#94702a" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15 16 6l11 9"/><path d="M8 13v13h16V13"/><path d="M13 26v-7h6v7"/></svg><h3>Home made</h3><p>Prepared by hand, at home.</p></div>
@@ -1049,12 +1072,78 @@ new ResizeObserver(layout).observe(scene);
 if(document.fonts){document.fonts.load('700 16px "Baloo Tamma 2"','ದಿವ್ಯ').then(()=>{dirty=true;kick()},()=>{});document.fonts.ready.then(()=>{dirty=true;kick()})}
 layout();kick();
 
+/* autoplay: once per visit, the film plays by itself once it has loaded, and stops on its last scene (price and Add to order).
+   It never goes past the film. Any wheel, touch, click, key or scroll by the visitor stops it for good. Skipped for reduced
+   motion, data saver, links to a section, and pages that open part way down. If the film has not loaded after 7 s, it does nothing. */
+{
+ const KEY='sd-autoplay',SPEED=1.5,SETTLE=1400,GIVEUP=7000,HDWAIT=2500;let budget=5000;
+ let seen=false;try{seen=sessionStorage.getItem(KEY)==='1'}catch(_){}
+ const fit=()=>!seen&&!RM.matches&&!LITE&&!location.hash&&scrollY<20;
+ if(fit()){
+  const EV=['wheel','touchstart','pointerdown','keydown'];
+  let on=true,ag=0,want=0,held=0,prev=0,shown=document.visibilityState==='visible'?performance.now():0;
+  const gave=new Set();
+  const stop=()=>{if(!on)return;on=false;EV.forEach(e=>removeEventListener(e,stop,true))};
+  EV.forEach(e=>addEventListener(e,stop,{capture:true,passive:true}));
+  const mark=()=>{try{sessionStorage.setItem(KEY,'1')}catch(_){}};
+  /* the HD strip the playhead needs at film time gg, if it is still on its way */
+  const need=(st,gg)=>{
+   if(!st)return null;let k=0;for(let c=0;c<7;c++)if(gg>=ST[c])k=c;
+   const S=SETS[set],sh=st.sheets[k],o=sh[clamp(Math.floor((gg-ST[k])*S.fps/S.per),0,sh.length-1)];
+   return o&&!o.ok&&o.tries<2&&!gave.has(o)?o:null;
+  };
+  /* play the film at SPEED by moving the page; wait up to HDWAIT for an HD strip so it plays sharp, 5 s in all, then play on regardless */
+  const play=now=>{
+   if(!on)return;
+   const dt=Math.min(64,now-prev);prev=now;
+   if(Math.abs(scrollY-want)>48)return stop();
+   const st=store[set],end=T+HOLD*.6,w=need(st,ag)||need(st,Math.min(ag+.5,end));
+   if(w&&budget>0){held+=dt;budget-=dt;if(st.pump)st.pump();if(held>HDWAIT){gave.add(w);held=0}}
+   else{held=0;ag=Math.min(end,ag+dt/1000*SPEED)}
+   want=Math.round(story.offsetTop+ag*SPS*VH);scrollTo(0,want);
+   if(ag<end)requestAnimationFrame(play);else stop();
+  };
+  const wait=()=>{
+   if(!on)return;
+   const now=performance.now();
+   if(document.visibilityState!=='visible'){shown=0;return setTimeout(wait,300)}
+   if(!shown)shown=now;
+   if(!fit())return stop();
+   const st=store[set],ready=st&&(st.pv||(st.sheets[0][0]&&st.sheets[0][0].ok));
+   if(ready&&preDone&&now-shown>=SETTLE){mark();ag=0;want=scrollY;prev=now;requestAnimationFrame(play);return}
+   if(!ready&&now-t0>GIVEUP)return stop();
+   setTimeout(wait,200);
+  };
+  setTimeout(wait,200);
+ }
+}
+
 /* page motion: nav state, ritual line, phone buy bar, reveals */
 const nav=$('nav'),tl=$('tl'),steps=[...tl.children],mbar=$('mbar'),sum=$('sum'),igf=$('igf');let igPeeked=false;
+/* section buttons: smooth jump to the section, close the menu, light up the section in view */
+const mnu=$('mnu'),secs=$('secs'),sl=[...secs.querySelectorAll('a')].map(a=>[a,document.querySelector(a.getAttribute('href'))]).filter(x=>x[1]);
+const menu=o=>{nav.classList.toggle('open',o);mnu.setAttribute('aria-expanded',o?'true':'false')};
+mnu.addEventListener('click',()=>menu(!nav.classList.contains('open')));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){menu(false);mnu.focus()}});
+document.addEventListener('pointerdown',e=>{if(nav.classList.contains('open')&&!nav.contains(e.target))menu(false)});
+secs.addEventListener('click',e=>{
+ const a=e.target.closest('a'),el=a&&document.querySelector(a.getAttribute('href'));if(!el)return;
+ e.preventDefault();menu(false);
+ const to=()=>el.getBoundingClientRect().top+scrollY-84;
+ scrollTo({top:to(),behavior:RM.matches?'auto':'smooth'});
+ setTimeout(()=>{if(Math.abs(to()-scrollY)>8)scrollTo({top:to(),behavior:'auto'})},RM.matches?0:900);
+ if(!el.hasAttribute('tabindex'))el.setAttribute('tabindex','-1');el.focus({preventScroll:true});
+});
+function litSec(vh){
+ const line=vh*.4;let cur=null;
+ for(const x of sl){const r=x[1].getBoundingClientRect();if(r.top<=line&&r.bottom>line)cur=x[0]}
+ for(const [a] of sl){const on=a===cur;if(a.classList.contains('on')!==on){a.classList.toggle('on',on);on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')}}
+}
 let ticking=false,mapF=document.querySelector('.map iframe');
 function onScroll(){
  ticking=false;const y=scrollY,vh=VH||innerHeight,storyEnd=story.offsetTop+story.offsetHeight-vh;
  if(pend.size)reveal(vh);
+ litSec(vh);
  if(mapF&&mapF.getBoundingClientRect().top<vh*2){const m=mapF;m.onload=()=>m.classList.add('on');m.src=m.dataset.src;mapF=null}
  nav.classList.toggle('solid',y>storyEnd-vh*.2);
   const r=tl.getBoundingClientRect(),lp=clamp((vh*.72-r.top)/(r.height+vh*.1),0,1);tl.style.setProperty('--lp',lp.toFixed(3));

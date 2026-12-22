@@ -415,6 +415,8 @@ nav.open .mnu i:nth-child(3){transform:translateY(-5.5px) rotate(-45deg)}
 .pb h3{font-size:19px;font-weight:600;line-height:1.25;margin:0 0 4px}
 .pb .kn{font-size:13px;color:var(--gold2);margin:0 0 8px}
 .pd{margin:0 0 16px;font-size:14px;color:var(--mute);line-height:1.5}
+.pbn{position:relative;margin:0 0 8px;padding-left:20px;font-size:13.5px;font-weight:600;line-height:1.45;color:var(--ink)}
+.pbn::before{content:"\2713";position:absolute;left:0;top:0;color:var(--gold)}
 .sizes{display:flex;gap:6px;margin:auto 0 14px}
 .sizes button,.sizes span{flex:1;display:grid;place-items:center;height:36px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--ink);font:600 13px "Plus Jakarta Sans",sans-serif}
 .sizes button{cursor:pointer}
@@ -623,11 +625,11 @@ document.querySelectorAll('.split,.cap h1,.cap h2').forEach(split);
 
 /* shop: a small basket that is sent as one WhatsApp message */
 const PRODUCTS=[
- {id:'oil',type:'Hair oil',name:'Divya Keshamrutha Taila',kn:'ದಿವ್ಯ ಕೇಶಾಮೃತ ತೈಲ',desc:'Six oils and nine herbs, slow cooked over a wood fire. Apply at night.',img:'products/hair-oil.webp',alt:'Bottle of Divya Keshamrutha Taila, Ayurvedic herbal hair oil',v:[['250 ml',399],['500 ml',599]]},
- {id:'shampoo',type:'Herbal shampoo',name:'Divya Amrutha Shikakai Shampoo',kn:'ದಿವ್ಯ ಅಮೃತ ಸೀಗೆಕಾಯಿ ಶ್ಯಾಂಪು',desc:'Home-made shikakai shampoo. The morning wash after an overnight oiling.',img:'products/shampoo.webp',alt:'Bottle of Divya Amrutha Shikakai Shampoo, herbal shampoo',v:[['250 ml',300]]},
- {id:'soap',type:'Herbal soap',name:'Divya Amrutha Herbal Soap',kn:'ದಿವ್ಯ ಅಮೃತ ಗಿಡಮೂಲಿಕೆ ಸಾಬೂನು',desc:'Home-made herbal bathing bar, suitable for all skin types.',img:'products/soap.webp',alt:'Divya Amrutha Herbal Soap, Ayurvedic bathing bar',v:[['100 g',100]],from:true},
- {id:'footcream',type:'Foot cream',name:'Divya Amrutha Foot Cream',kn:'ದಿವ್ಯ ಅಮೃತ ಫುಟ್ ಕ್ರೀಮ್',desc:'Home-made herbal foot cream.',img:'products/foot-cream.webp',alt:'Jars of Divya Amrutha Foot Cream, herbal foot cream',v:[['50 g',150]]},
- {id:'mehandi',type:'Hair mehandi',name:'Divya Amrutha Mehandi Powder',kn:'ದಿವ್ಯ ಅಮೃತ ಮೆಹಂದಿ ಪುಡಿ',desc:'Home-made henna (mehandi) leaf powder with herbs. Conditions hair and gives grey hair a natural reddish-brown tint.',img:'products/mehandi.webp',alt:'Pouch of Divya Amrutha Mehandi Powder, herbal henna powder for hair',v:[['150 g',180]]}
+ {id:'oil',type:'Hair oil',name:'Divya Keshamrutha Taila',kn:'ದಿವ್ಯ ಕೇಶಾಮೃತ ತೈಲ',ben:'Nourishes the roots and soothes a dry scalp',desc:'Six oils and nine herbs, slow cooked over a wood fire. Apply at night.',img:'products/hair-oil.webp',alt:'Bottle of Divya Keshamrutha Taila, Ayurvedic herbal hair oil',v:[['250 ml',399],['500 ml',599]]},
+ {id:'shampoo',type:'Herbal shampoo',name:'Divya Amrutha Shikakai Shampoo',kn:'ದಿವ್ಯ ಅಮೃತ ಸೀಗೆಕಾಯಿ ಶ್ಯಾಂಪು',ben:'Washes out the overnight oil with shikakai',desc:'Home-made shikakai shampoo. The morning wash after an overnight oiling.',img:'products/shampoo.webp',alt:'Bottle of Divya Amrutha Shikakai Shampoo, herbal shampoo',v:[['250 ml',300]]},
+ {id:'soap',type:'Herbal soap',name:'Divya Amrutha Herbal Soap',kn:'ದಿವ್ಯ ಅಮೃತ ಗಿಡಮೂಲಿಕೆ ಸಾಬೂನು',ben:'An everyday herbal bath for all skin types',desc:'Home-made herbal bathing bar, suitable for all skin types.',img:'products/soap.webp',alt:'Divya Amrutha Herbal Soap, Ayurvedic bathing bar',v:[['100 g',100]],from:true},
+ {id:'footcream',type:'Foot cream',name:'Divya Amrutha Foot Cream',kn:'ದಿವ್ಯ ಅಮೃತ ಫುಟ್ ಕ್ರೀಮ್',ben:'Softens and moisturises dry, rough feet',desc:'Home-made herbal foot cream.',img:'products/foot-cream.webp',alt:'Jars of Divya Amrutha Foot Cream, herbal foot cream',v:[['50 g',150]]},
+ {id:'mehandi',type:'Hair mehandi',name:'Divya Amrutha Mehandi Powder',kn:'ದಿವ್ಯ ಅಮೃತ ಮೆಹಂದಿ ಪುಡಿ',ben:'Conditions hair and colours grey naturally',desc:'Home-made henna (mehandi) leaf powder with herbs. Conditions hair and gives grey hair a natural reddish-brown tint.',img:'products/mehandi.webp',alt:'Pouch of Divya Amrutha Mehandi Powder, herbal henna powder for hair',v:[['150 g',180]]}
 ];
 const P=Object.fromEntries(PRODUCTS.map(p=>[p.id,p])),sel={},rupee=n=>'₹'+n.toLocaleString('en-IN');
 /* cash on delivery: ₹100 up to 1 kg; above 1 kg extra charges are confirmed on WhatsApp.
@@ -640,7 +642,7 @@ try{const raw=JSON.parse(localStorage.getItem('sd-cart')||'{}');
  if(raw&&typeof raw==='object'&&!Array.isArray(raw))for(const[k,q]of Object.entries(raw)){const[id,vi]=String(k).split(':');
   if(Object.prototype.hasOwnProperty.call(P,id)&&/^\d+$/.test(vi)&&P[id].v[+vi]&&Number.isInteger(q)&&q>=1&&q<=20)cart[id+':'+(+vi)]=q}}catch(_){cart={}}
 PRODUCTS.forEach(p=>sel[p.id]=0);
-$('prods').innerHTML=PRODUCTS.map((p,i)=>`<article class="prod r" style="--d:${i}" data-id="${p.id}"><div class="ph"><img src="${p.img}" alt="${esc(p.alt)}" width="800" height="1000" loading="lazy" decoding="async"></div><div class="pb"><p class="pt">${p.type}</p><h3>${esc(p.name)}</h3>${p.kn?`<p class="kn">${p.kn}</p>`:''}<p class="pd">${esc(p.desc)}</p><div class="sizes">${p.v.length>1?p.v.map((v,j)=>`<button type="button" data-size="${j}" aria-pressed="${j===0}">${v[0]}</button>`).join(''):`<span>${p.v[0][0]}</span>`}</div><div class="pf"></div></div></article>`).join('');
+$('prods').innerHTML=PRODUCTS.map((p,i)=>`<article class="prod r" style="--d:${i}" data-id="${p.id}"><div class="ph"><img src="${p.img}" alt="${esc(p.alt)}" width="800" height="1000" loading="lazy" decoding="async"></div><div class="pb"><p class="pt">${p.type}</p><h3>${esc(p.name)}</h3>${p.kn?`<p class="kn">${p.kn}</p>`:''}${p.ben?`<p class="pbn">${esc(p.ben)}</p>`:''}<p class="pd">${esc(p.desc)}</p><div class="sizes">${p.v.length>1?p.v.map((v,j)=>`<button type="button" data-size="${j}" aria-pressed="${j===0}">${v[0]}</button>`).join(''):`<span>${p.v[0][0]}</span>`}</div><div class="pf"></div></div></article>`).join('');
 function foot(id){
  const p=P[id],vi=sel[id],[size,price]=p.v[vi],q=cart[id+':'+vi]||0,el=document.querySelector(`.prod[data-id="${id}"] .pf`);
  el.innerHTML=`<div class="pp"><b>${p.from?'<span style="font-size:.6em;font-weight:500">From </span>':''}${rupee(price)}</b><small>MRP · ${size}</small></div>`+(q?`<div class="qty"><button type="button" data-step="-1" aria-label="One less">−</button><span>${q}</span><button type="button" data-step="1" aria-label="One more">+</button></div>`:`<button type="button" class="btn" data-step="1">Add</button>`);

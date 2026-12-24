@@ -25,6 +25,9 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
 
+      - name: Stamp the offline helper with this deploy
+        run: sed -i "s/__BUILD__/${GITHUB_SHA::12}/" website/sw.js
+
       - name: Upload website
         uses: actions/upload-pages-artifact@v5
         with:

@@ -14,8 +14,8 @@
 <meta property="og:type" content="product">
 <meta name="theme-color" content="#07100b">
 <link rel="icon" href="logo.webp" type="image/webp">
-<link rel="preload" href="pv-d.webp" as="image" media="(min-width:761px) and (min-aspect-ratio:1/1)">
-<link rel="preload" href="pv-m.webp" as="image" media="(max-width:760px),(max-aspect-ratio:1/1)">
+<link rel="preload" href="pv-d.webp" as="image" fetchpriority="high" media="(min-width:761px) and (min-aspect-ratio:1/1)">
+<link rel="preload" href="pv-m.webp" as="image" fetchpriority="high" media="(max-width:760px),(max-aspect-ratio:1/1)">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Noto+Sans+Kannada:wght@400;500;600&family=Baloo+Tamma+2:wght@700&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Noto+Sans+Kannada:wght@400;500;600&family=Baloo+Tamma+2:wght@700&display=swap"></noscript>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Product","name":"Divya Keshamrutha Taila","category":"Ayurvedic hair oil","description":"Home-made Ayurvedic hair oil with six oils and nine herbs, slow cooked over a wood fire.","image":"https://shreedivyaayurveda.com/products/hair-oil.webp","url":"https://shreedivyaayurveda.com/","brand":{"@type":"Brand","name":"Shree Divya Traditional Ayurveda"},"offers":[{"@type":"Offer","name":"250 ml","price":"399","priceCurrency":"INR","availability":"https://schema.org/InStock","url":"https://shreedivyaayurveda.com/"},{"@type":"Offer","name":"500 ml","price":"599","priceCurrency":"INR","availability":"https://schema.org/InStock","url":"https://shreedivyaayurveda.com/"}]},{"@context":"https://schema.org","@type":"Product","name":"Divya Amrutha Shikakai Shampoo","category":"Herbal shikakai shampoo","image":"https://shreedivyaayurveda.com/products/shampoo.webp","url":"https://shreedivyaayurveda.com/","brand":{"@type":"Brand","name":"Shree Divya Traditional Ayurveda"},"size":"250 ml","offers":{"@type":"Offer","price":"300","priceCurrency":"INR","availability":"https://schema.org/InStock","url":"https://shreedivyaayurveda.com/"},"description":"Home-made shikakai shampoo. The morning wash after an overnight oiling."},{"@context":"https://schema.org","@type":"Product","name":"Divya Amrutha Herbal Soap","category":"Herbal soap","image":"https://shreedivyaayurveda.com/products/soap.webp","url":"https://shreedivyaayurveda.com/","brand":{"@type":"Brand","name":"Shree Divya Traditional Ayurveda"},"size":"100 g","offers":{"@type":"Offer","price":"100","priceCurrency":"INR","availability":"https://schema.org/InStock","url":"https://shreedivyaayurveda.com/"},"description":"Home-made herbal bathing bar, suitable for all skin types."},{"@context":"https://schema.org","@type":"Product","name":"Divya Amrutha Foot Cream","category":"Herbal foot cream","image":"https://shreedivyaayurveda.com/products/foot-cream.webp","url":"https://shreedivyaayurveda.com/","brand":{"@type":"Brand","name":"Shree Divya Traditional Ayurveda"},"size":"50 g","offers":{"@type":"Offer","price":"150","priceCurrency":"INR","availability":"https://schema.org/InStock","url":"https://shreedivyaayurveda.com/"},"description":"Home-made herbal foot cream."},{"@context":"https://schema.org","@type":"Product","name":"Divya Amrutha Mehandi Powder","category":"Herbal mehandi (henna) powder","description":"Home-made henna (mehandi) leaf powder with herbs. Conditions hair and gives grey hair a natural reddish-brown tint. Ingredients: henna leaves and herbs.","image":"https://shreedivyaayurveda.com/products/mehandi.webp","url":"https://shreedivyaayurveda.com/","brand":{"@type":"Brand","name":"Shree Divya Traditional Ayurveda"},"size":"150 g","offers":{"@type":"Offer","price":"180","priceCurrency":"INR","availability":"https://schema.org/InStock","url":"https://shreedivyaayurveda.com/"}}]</script>
@@ -905,7 +905,10 @@ let W=0,H=0,VH=0,dpr=1,mob=false,set=null,u=0,target=0,dirty=true,M=null,live=fa
 /* slow or data-saver connections keep to a short window ahead and never prefetch the rest */
 const NET=navigator.connection||{},LITE=!!(NET.saveData||/(^|-)2g/.test(NET.effectiveType||''));
 const AHEAD=LITE?.7:3,BEHIND=.3;let scrolled=false;
+/* until the film starts moving, fetch only its first few seconds, so the rest of the page gets the connection first */
+const AHEAD0=LITE?.7:1.2;
 addEventListener('scroll',()=>{if(scrolled)return;scrolled=true;const st=store[set];if(st&&st.pump)st.pump()},{passive:true});
+addEventListener('load',()=>{const st=store[set];if(st&&st.pump)st.pump()});
 function kick(){if(!running){running=true;last=performance.now();requestAnimationFrame(loop)}}
 const store={};
 const logo=new Image();logo.onload=()=>{dirty=true;kick()};logo.src='logo.webp';
@@ -937,8 +940,8 @@ function load(sk){
  const pump=()=>{
   while(st.go){
    let best=null,bs=1e9,inWin=false;
-   for(const o of st.list){if(o.req)continue;const d=o.pos-target,w=d>=-BEHIND&&d<=AHEAD,sc=(d>=-.1?Math.abs(d):-d*2+.4)+(w?0:100);if(sc<bs){bs=sc;best=o;inWin=w}}
-   if(!best||(!inWin&&(LITE||!scrolled||st.busy>=3))||st.busy>=(LITE?4:6))return;
+   for(const o of st.list){if(o.req)continue;const d=o.pos-target,w=d>=-BEHIND&&d<=(scrolled?AHEAD:AHEAD0),sc=(d>=-.1?Math.abs(d):-d*2+.4)+(w?0:100);if(sc<bs){bs=sc;best=o;inWin=w}}
+   if(!best||(!inWin&&(LITE||!scrolled||document.readyState!=='complete'||st.busy>=2))||st.busy>=(LITE?4:6))return;
    best.req=true;st.busy++;
    const b=best;
    get(`${S.dir}c${b.c+1}_${String(b.s+1).padStart(2,'0')}.webp`,i=>{b.img=i;b.ok=true;st.busy--;st.done++;pump()},
@@ -1232,4 +1235,17 @@ footer a:hover{color:var(--gold2)}
 #sheet>.rev{background:var(--paper)}
 }
 </style>
+<script>
+/* offline copy: after the page has loaded, a small helper (sw.js) keeps the site's files on the visitor's phone,
+   so the next visit opens from there and the page still opens with no internet. Orders still go out through WhatsApp. */
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+ addEventListener('load',()=>{setTimeout(()=>{
+  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{
+   /* hand over what this visit already downloaded, so it is kept without fetching it again */
+   const own=performance.getEntriesByType('resource').map(e=>e.name).filter(u=>(u.startsWith(location.origin+'/')||/^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(u))&&!/\.mp4(\?|$)/.test(u));
+   if(r.active)r.active.postMessage({keep:own});
+  }).catch(()=>{});
+ },2500)});
+}
+</script>
 </body></html>
